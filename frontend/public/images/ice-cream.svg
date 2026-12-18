@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#3c261c"/>
+      <stop offset="100%" stop-color="#171315"/>
+    </radialGradient>
+    <radialGradient id="vanillaScoop" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf4"/>
+      <stop offset="65%" stop-color="#f7e3bd"/>
+      <stop offset="100%" stop-color="#d9b478"/>
+    </radialGradient>
+    <radialGradient id="chocoScoop" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#8b5539"/>
+      <stop offset="65%" stop-color="#5a321e"/>
+      <stop offset="100%" stop-color="#351b0e"/>
+    </radialGradient>
+    <radialGradient id="berryScoop" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ff9fb2"/>
+      <stop offset="70%" stop-color="#e35674"/>
+      <stop offset="100%" stop-color="#a82c48"/>
+    </radialGradient>
+    <linearGradient id="bowlGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d5d8e0"/>
+    </linearGradient>
+    <linearGradient id="waferGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eab364"/>
+      <stop offset="100%" stop-color="#b8732a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm dark background -->
+  <rect width="800" height="600" fill="url(#bgGlow)"/>
+  <ellipse cx="400" cy="490" rx="220" ry="38" fill="#0c090a" opacity="0.7"/>
+
+  <!-- Wafer roll sticks -->
+  <g transform="rotate(24 510 210)">
+    <rect x="495" y="120" width="26" height="175" rx="8" fill="url(#waferGrad)"/>
+    <path d="M495 148 L521 162 M495 178 L521 192 M495 208 L521 222" stroke="#8a4f16" stroke-width="4" opacity="0.6"/>
+  </g>
+  <g transform="rotate(-18 285 215)">
+    <rect x="275" y="135" width="24" height="165" rx="8" fill="url(#waferGrad)"/>
+    <path d="M275 162 L299 175 M275 192 L299 205 M275 222 L299 235" stroke="#8a4f16" stroke-width="4" opacity="0.6"/>
+  </g>
+
+  <!-- Ice cream scoops -->
+  <circle cx="330" cy="295" r="78" fill="url(#chocoScoop)"/>
+  <circle cx="468" cy="295" r="78" fill="url(#berryScoop)"/>
+  <circle cx="400" cy="235" r="84" fill="url(#vanillaScoop)"/>
+
+  <!-- Chocolate syrup drizzle on top scoop -->
+  <path d="M335 195 Q365 160 400 162 Q435 160 465 195 Q450 225 438 208 Q425 248 410 215 Q395 256 380 215 Q364 242 352 206 Z" fill="#432010"/>
+
+  <!-- Cherry on top -->
+  <path d="M402 156 Q418 112 444 102" fill="none" stroke="#4d8b31" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="400" cy="162" r="18" fill="#d9213a"/>
+  <circle cx="394" cy="156" r="5" fill="#ff8fa0" opacity="0.85"/>
+
+  <!-- Colorful sprinkles -->
+  <rect x="355" y="252" width="12" height="5" rx="2.5" fill="#ff5e14" transform="rotate(25 361 254)"/>
+  <rect x="435" y="248" width="12" height="5" rx="2.5" fill="#ffd166" transform="rotate(-30 441 250)"/>
+  <rect x="392" y="275" width="12" height="5" rx="2.5" fill="#06d6a0" transform="rotate(15 398 277)"/>
+  <rect x="305" y="288" width="12" height="5" rx="2.5" fill="#ffd166" transform="rotate(-20 311 290)"/>
+  <rect x="482" y="284" width="12" height="5" rx="2.5" fill="#ffffff" transform="rotate(35 488 286)"/>
+
+  <!-- Dessert bowl -->
+  <path d="M225 330 Q400 355 575 330 C562 440 492 480 400 480 C308 480 238 440 225 330 Z" fill="url(#bowlGrad)"/>
+  <ellipse cx="400" cy="330" rx="175" ry="18" fill="#f2f3f7" stroke="#e2e4ec" stroke-width="3"/>
+  <path d="M335 474 L465 474 L452 496 L348 496 Z" fill="#c5c9d4"/>
+  <ellipse cx="400" cy="496" rx="68" ry="10" fill="#b4b9c7"/>
+</svg>
