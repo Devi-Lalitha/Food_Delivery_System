@@ -1,8 +1,13 @@
-"""FastAPI application entry point for Foodie Express."""
+
+"""
+FastAPI application entry point for Foodie Express.
+"""
 
 from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -10,6 +15,11 @@ from .config import settings
 from .database import Base, SessionLocal, engine, get_db
 from .models import Product
 from .routers import admin, auth, customer, products
+
+
+# --------------------------------------------------
+# DEFAULT FOOD PRODUCTS
+# --------------------------------------------------
 
 DEFAULT_PRODUCTS = [
     {
@@ -111,42 +121,122 @@ DEFAULT_PRODUCTS = [
 ]
 
 
-def seed_initial_products() -> None:
-    """Insert the 12 default Foodie Express dishes if the products table is empty."""
+# --------------------------------------------------
+# DATABASE INITIALIZATION AND PRODUCT SEEDING
+# --------------------------------------------------
+
+def seed_initial_products():
+    """
+    Insert default food products if the products table is empty.
+    Works with the database configured in database.py.
+    """
+
     db = SessionLocal()
+
     try:
-        if db.query(Product).count() == 0:
+        existing_products = db.query(Product).count()
+
+        if existing_products == 0:
             for item in DEFAULT_PRODUCTS:
                 db.add(Product(**item))
+
             db.commit()
+
+            print("Default food products inserted successfully.")
+
+        else:
+            print("Food products already exist. Seeding skipped.")
+
+    except Exception:
+        db.rollback()
+        raise
+
     finally:
         db.close()
 
 
+# --------------------------------------------------
+# FASTAPI LIFESPAN
+# --------------------------------------------------
+
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
-    """Create SQLite tables and initial menu items automatically on startup."""
+async def lifespan(app: FastAPI):
+    """
+    Initialize database tables and default products
+    when the FastAPI application starts.
+    """
+
+    print("Starting Foodie Express API...")
+
     Base.metadata.create_all(bind=engine)
+
     seed_initial_products()
+
+    print("Foodie Express API started successfully.")
+
     yield
 
+    print("Foodie Express API shutting down.")
+
+
+# --------------------------------------------------
+# CREATE FASTAPI APPLICATION
+# --------------------------------------------------
 
 app = FastAPI(
     title="Foodie Express API",
-    description="FastAPI + SQLite backend with Argon2 & HTTP-only JWT cookie authentication.",
+    description="Food delivery backend using FastAPI and SQLAlchemy.",
     version="1.0.0",
     lifespan=lifespan,
 )
 
-# Exact frontend origins with credentials enabled (never wildcard '*' with cookies)
-cors_origins = list(dict.fromkeys([settings.frontend_origin, *settings.allowed_origins]))
+
+# --------------------------------------------------
+# CORS CONFIGURATION
+# --------------------------------------------------
+
+# Allow the deployed Vercel frontend and local development frontend.
+# Use exactly one CORS middleware configuration.
+
+cors_origins = [
+    settings.frontend_origin,
+    *settings.allowed_origins,
+    "https://food-delivery-system-vqyn.vercel.app",
+    "http://localhost:3000",
+]
+
+# Remove empty entries, duplicate origins and trailing slashes.
+cors_origins = list(
+    dict.fromkeys(
+        origin.rstrip("/")
+        for origin in cors_origins
+        if isinstance(origin, str) and origin.strip()
+    )
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_methods=[
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS",
+    ],
+    allow_headers=[
+        "Content-Type",
+        "Authorization",
+        "Accept",
+    ],
 )
+
+
+# --------------------------------------------------
+# REGISTER API ROUTERS
+# --------------------------------------------------
 
 app.include_router(auth.router)
 app.include_router(products.router)
@@ -154,8 +244,34 @@ app.include_router(customer.router)
 app.include_router(admin.router)
 
 
+# --------------------------------------------------
+# HEALTH CHECK ENDPOINT
+# --------------------------------------------------
+
 @app.get("/health", tags=["Health"])
 def health_check(db: Session = Depends(get_db)):
-    """Confirm FastAPI and SQLite connectivity."""
+    """
+    Check whether FastAPI and the configured database
+    are responding.
+    """
+
     db.execute(text("SELECT 1"))
-    return {"status": "ok", "database": "connected"}
+
+    return {
+        "status": "ok",
+        "database": "connected",
+        "application": "Foodie Express API",
+    }
+
+
+# --------------------------------------------------
+# ROOT ENDPOINT
+# --------------------------------------------------
+
+@app.get("/", tags=["Home"])
+def home():
+    return {
+        "message": "Welcome to Foodie Express API",
+        "status": "running",
+        "documentation": "/docs",
+    }
